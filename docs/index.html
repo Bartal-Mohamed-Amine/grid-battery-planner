@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should Tetouan buy a battery?</title>
+<meta name="description" content="A year of the city's electricity, the official prices, and a battery you can resize.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3f6f4;--ink:#10231c;--soft:#54685f;--line:#cfdad4;--green:#0b7a57;--deep:#0a3b2c;--amber:#f0a02e;--night:#33457e;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "Instrument Sans",system-ui,sans-serif}
+h1,h2,.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(2.6rem,8vw,5.6rem);font-weight:800;max-width:11ch}
+h2{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:700;max-width:22ch}
+p{margin:.8em 0;max-width:62ch}
+main>section,header>div,footer{max-width:1080px;margin:0 auto;padding:0 22px}
+header{background:var(--deep);color:#eef6f1;padding:64px 0 0;overflow:hidden}
+header p{font-size:1.2rem;color:#c5dcd1}
+header svg{display:block;width:100%;height:auto;margin:26px 0 -1px}
+main>section{padding-top:72px}
+.tool{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,36px);margin-top:26px;display:grid;gap:28px;grid-template-columns:1fr}
+label{display:block;font-weight:600}
+label output{float:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--green);height:34px;margin:0}
+.sliders{display:grid;gap:14px;align-content:start}
+.verdict{background:var(--deep);color:#fff;border-radius:14px;padding:26px}
+.verdict.no{background:#6d2f1b}
+.verdict .big{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:800}
+dl{display:grid;grid-template-columns:auto auto;gap:6px 18px;margin:18px 0 0}
+dt{opacity:.8}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+button{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--white);color:var(--ink);border-radius:10px;padding:9px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.chart{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:500 13px "Instrument Sans",system-ui,sans-serif;fill:var(--soft)}
+svg .tag{font-weight:700;font-size:17px;fill:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.95rem;color:var(--soft);margin-top:10px}
+.key i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.bar{display:grid;grid-template-columns:minmax(130px,230px) 1fr;gap:4px 16px;align-items:center;margin:12px 0}
+.bar b{display:block;height:34px;border-radius:0 8px 8px 0;background:var(--green);min-width:2px}
+.bar span:last-child{display:flex;align-items:center;gap:10px;font-weight:600}
+footer{padding:64px 22px 60px;color:var(--soft)}
+a{color:var(--green)}
+@media(max-width:640px){svg text{font-size:28px}svg .tag{font-size:31px}.chart{padding:16px 12px 16px 24px}.bar{grid-template-columns:1fr}#contract,#day,#clock{min-height:170px}}
+@media(min-width:820px){.tool{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Should Tetouan buy a battery?</h1>
+<p>Yes, but it should fix its power contract first. That costs nothing.</p>
+</div><svg id="skyline" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true"></svg></header>
+<main>
+<section>
+<h2>Set the price, get the answer</h2>
+<p>The savings come from a full year of real demand, the prices ONEE publishes, and a controller that never sees the future.</p>
+<div class="tool">
+<div class="sliders">
+<label>Battery size <output id="o-size"></output><input id="size" type="range" min="25" max="200" step="5" value="100"></label>
+<label>Equipment price <output id="o-price"></output><input id="price" type="range" min="70" max="300" step="1" value="109"></label>
+<label>Installation, on top <output id="o-install"></output><input id="install" type="range" min="0" max="150" step="5" value="50"></label>
+<label>Lifetime <output id="o-years"></output><input id="years" type="range" min="8" max="20" step="1" value="15"></label>
+<label>Discount rate <output id="o-rate"></output><input id="rate" type="range" min="2" max="15" step="0.5" value="8"></label>
+</div>
+<div class="verdict" id="verdict" aria-live="polite"><div class="big" id="answer"></div><p id="why"></p>
+<dl><dt>Investment</dt><dd id="r-cost"></dd><dt>Saved in the first year</dt><dd id="r-save"></dd><dt>Gain over its life, in today's money</dt><dd id="r-npv"></dd></dl></div>
+</div>
+</section>
+<section>
+<h2>First, the free part</h2>
+<p id="contract-text"></p>
+<div class="chart"><svg id="contract" viewBox="0 0 1000 330" role="img" aria-label="Yearly bill against the power subscribed"></svg></div>
+</section>
+<section>
+<h2>What the battery does all day</h2>
+<p>It fills up at night, when power is cheapest, then carries the city through the evening.</p>
+<div class="pick" id="pick"></div>
+<div class="chart"><svg id="day" viewBox="0 0 1000 400" role="img" aria-label="Demand and grid load over one day"></svg>
+<div class="key"><span><i style="background:var(--ink)"></i>City demand</span><span><i style="background:var(--green)"></i>Drawn from the grid, with a 100 MWh battery</span><span><i style="background:var(--night)"></i>Forecast made at midnight</span><span><i style="background:var(--amber);height:12px;opacity:.35"></i>Peak price</span></div></div>
+</section>
+<section>
+<h2>An accurate forecast was not enough</h2>
+<p id="control-text"></p>
+<div id="ladder"></div>
+<p>Two small rules fixed it: plan for slightly more demand than forecast, and cover any surprise that would break the plan's own peak. After that, a plain copy of yesterday does almost as well as machine learning.</p>
+</section>
+<section>
+<h2>The file was one hour off</h2>
+<p id="clock-text"></p>
+<div class="chart"><svg id="clock" viewBox="0 0 1000 250" role="img" aria-label="Clock offset of the data by month"></svg></div>
+</section>
+</main>
+<footer><p>Demand: Salam and El Hibaoui, UCI Machine Learning Repository, CC BY 4.0, year 2017. Prices: ONEE, optional tariff at 60 kV, medium use, VAT removed. Equipment price: BloombergNEF, December 2026.</p>
+<p>This treats the city as one 60 kV client, with 2017 demand and 2026 prices. It is a study, not advice to a utility. <a href="https://github.com/Bartal-Mohamed-Amine/grid-battery-planner">Code and limits</a>, by Bartal Mohamed Amine.</p></footer>
+<script type="module">
+const R = await (await fetch('results.json')).json();
+const $ = (id) => document.getElementById(id);
+const million = (n, d = 0) => `${n.toFixed(d).replace('-', '−')} M DH`;
+const line = (xs, ys) => xs.map((x, i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${ys[i].toFixed(1)}`).join('');
+
+// ---- skyline: one real August day, as the hill the city sits on
+{
+  const d = R.days['August peak'].load, x = (i) => (i / 47) * 1200, y = (v) => 220 - ((v - 55) / 85) * 200;
+  $('skyline').innerHTML = `<path d="${line(d.map((_, i) => x(i)), d.map(y))}L1200 220L0 220Z" fill="#f3f6f4"/><path d="${line(d.map((_, i) => x(i)), d.map(y))}" fill="none" stroke="#f0a02e" stroke-width="5" vector-effect="non-scaling-stroke"/>`;
+}
+
+// ---- decision tool (same formula as planner/invest.py)
+const A = R.assumptions;
+function saving(size) {
+  const s = R.sizes, k = Math.min(s.length - 2, Math.max(0, s.findIndex((r) => r.energy >= size) - 1));
+  const t = (size - s[k].energy) / (s[k + 1].energy - s[k].energy);
+  return s[k].saving + t * (s[k + 1].saving - s[k].saving);
+}
+function decide() {
+  const v = Object.fromEntries(['size', 'price', 'install', 'years', 'rate'].map((k) => [k, Number($(k).value)]));
+  $('o-size').textContent = `${v.size} MWh`;
+  $('o-price').textContent = `$${v.price} per kWh`;
+  $('o-install').textContent = `${v.install}%`;
+  $('o-years').textContent = `${v.years} years`;
+  $('o-rate').textContent = `${v.rate}%`;
+  const cost = v.size * v.price * (1 + v.install / 100) * 1000 * A.dirhams_per_usd / 1e6;
+  const first = saving(v.size);
+  let npv = -cost, left = cost, payback = null;
+  for (let y = 1; y <= v.years; y += 1) {
+    const cash = first * (1 - A.fade) ** (y - 1) - A.upkeep * cost;
+    npv += cash / (1 + v.rate / 100) ** y;
+    if (payback === null && cash >= left) payback = y - 1 + left / cash;
+    left -= cash;
+  }
+  const yes = npv > 0;
+  $('verdict').classList.toggle('no', !yes);
+  $('answer').textContent = yes ? 'Buy it' : 'Wait';
+  $('why').textContent = payback ? `It pays for itself in ${payback.toFixed(1)} years${yes ? '.' : `, but the money would earn more at ${v.rate}% elsewhere.`}` : `It never pays for itself within ${v.years} years.`;
+  $('r-cost').textContent = million(cost);
+  $('r-save').textContent = million(first, 1);
+  $('r-npv').textContent = million(npv);
+}
+document.querySelectorAll('input').forEach((i) => { i.oninput = decide; });
+decide();
+
+// ---- contract
+{
+  const c = R.contract, pts = c.curve;
+  $('contract-text').textContent = `The city pays for the power it subscribes to, all year. Its record is ${c.peak.toFixed(0)} MW, but only August gets near it. Subscribing to ${c.level.toFixed(0)} MW and paying the penalty in summer costs ${million(c.cautious - c.best)} less per year than subscribing to the record.`;
+  const x = (p) => 60 + ((p - 80) / 63) * 910, lo = Math.min(...pts.map((p) => p[1])) - 3, hi = Math.max(...pts.map((p) => p[1])) + 2, y = (v) => 280 - ((v - lo) / (hi - lo)) * 240;
+  $('contract').innerHTML = `${[80, 100, 120, 140].map((p) => `<text x="${x(p)}" y="312" text-anchor="middle">${p} MW</text>`).join('')}
+  <path d="${line(pts.map((p) => x(p[0])), pts.map((p) => y(p[1])))}" fill="none" stroke="#0b7a57" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="${x(c.level)}" cy="${y(c.best)}" r="10" fill="#0b7a57"/><text x="${x(c.level) + 8}" y="${y(c.best) - 62}" text-anchor="middle" class="tag">${million(c.best)} per year</text>
+  <circle cx="${x(c.peak)}" cy="${y(c.cautious)}" r="10" fill="#f0a02e"/><text x="${x(c.peak) - 14}" y="${y(c.cautious) - 14}" text-anchor="end" class="tag">${million(c.cautious)} per year</text>`;
+}
+
+// ---- a day
+function day(name) {
+  const d = R.days[name], x = (i) => 50 + (i / 48) * 930, all = [...d.load, ...d.grid, ...d.forecast], lo = Math.floor(Math.min(...all) / 10) * 10 - 5, hi = Math.max(...all) + 5, y = (v) => 350 - ((v - lo) / (hi - lo)) * 325;
+  const a = d.period.indexOf(0), b = d.period.lastIndexOf(0) + 1, ticks = [];
+  for (let v = Math.ceil(lo / 20) * 20; v < hi; v += 20) ticks.push(v);
+  const p = (s, color, w, dash = '') => `<path d="${line(s.map((_, i) => x(i + 0.5)), s.map(y))}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round" ${dash}/>`;
+  $('day').innerHTML = `<rect x="${x(a)}" y="15" width="${x(b) - x(a)}" height="335" fill="#f0a02e" opacity=".2"/>
+  ${ticks.map((v) => `<path d="M50 ${y(v)}H980" stroke="#cfdad4"/><text x="42" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+  ${[0, 6, 12, 18, 24].map((h) => `<text x="${x(h * 2)}" y="378" text-anchor="middle">${h}:00</text>`).join('')}
+  ${p(d.forecast, '#33457e', 2, 'stroke-dasharray="3 6"')}${p(d.load, '#10231c', 3)}${p(d.grid, '#0b7a57', 5)}<text x="50" y="12">MW, hours in GMT</text>`;
+  document.querySelectorAll('#pick button').forEach((el) => el.setAttribute('aria-pressed', el.textContent === name));
+}
+Object.keys(R.days).forEach((name) => { const el = document.createElement('button'); el.textContent = name; el.onclick = () => day(name); $('pick').append(el); });
+day('August peak');
+
+// ---- ladder
+{
+  const c = R.control, pc = (k) => Math.round(c[k].share * 100);
+  $('control-text').textContent = `The model is wrong by only ${R.forecast.model.toFixed(1)}% on average. Trusted blindly, it kept ${pc('trusting the forecast')}% of the possible savings, less than a timer, because one missed peak sets the power charge for a whole month.`;
+  const rows = [['Trust the forecast', 'trusting the forecast', '#f0a02e'], ['A timer: charge at night, empty in the evening', 'clock rule', '#7d9389'], ['Copy yesterday, with the two rules', 'yesterday', '#33457e'], ['Forecast, with the two rules', 'model', '#0b7a57']];
+  $('ladder').innerHTML = rows.map(([t, k, color]) => `<div class="bar"><span>${t}</span><span><b style="width:${pc(k) * 0.8}%;background:${color}"></b>${pc(k)}%</span></div>`).join('') + '<p style="color:var(--soft)">Share of the savings that perfect knowledge of the future would bring, July to December.</p>';
+}
+
+// ---- clock
+{
+  const w = R.wrong_clock, lost = Math.round((1 - w.saving / w.right) * 100);
+  $('clock-text').textContent = `The data never says which time zone it uses, and prices follow GMT. Its light sensor gives the answer: the middle of the day comes about an hour after true solar noon, in every month. The clock is GMT+1. Missing this would have wasted ${lost}% of the battery's value.`;
+  const x = (m) => 90 + m * 78, y = (v) => 200 - v * 140;
+  $('clock').innerHTML = `${[[0, 'GMT'], [1, 'GMT+1']].map(([v, t]) => `<path d="M80 ${y(v)}H980" stroke="${v ? '#0b7a57' : '#cfdad4'}" stroke-width="2" stroke-dasharray="${v ? '' : '5 6'}"/><text x="70" y="${y(v) + 5}" text-anchor="end">${t}</text>`).join('')}
+  ${R.clock.map((v, m) => `<circle cx="${x(m)}" cy="${y(v)}" r="8" fill="#0b7a57"/><text x="${x(m)}" y="236" text-anchor="middle">${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m]}</text>`).join('')}`;
+}
+</script>
+</body>
+</html>
